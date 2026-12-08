@@ -357,7 +357,7 @@ table.mt{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fix
 .tools .btn.sm .lg{white-space:nowrap}
 .gsub{margin:-2px 4px 6px;font-size:13px;line-height:1.35;color:var(--ok);font-weight:500}
 #dPil{width:min(1240px,calc(100vw - 20px))}
-.pils{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
+.pils{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
 .pil{position:relative;overflow:hidden;border-radius:20px;padding:18px 14px 14px;background:light-dark(#f6f4f5,#232226);display:flex;flex-direction:column;gap:4px}
 .pil::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:var(--pc)}
 .pil .pn{margin:0;font:600 13px/1 Figtree,system-ui,sans-serif;color:var(--soft)}
@@ -367,6 +367,19 @@ table.mt{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fix
 .pil li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
 .pil li:last-child{border-bottom:0}
 .pil .go{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+/* 8/12: en la ventana «Los 5 pilares» cada pilar se pliega; al abrirla, los 5 plegados con número, título y subtítulo a la vista */
+.pil{padding:0;gap:0}
+.phead{display:flex;align-items:center;gap:12px;width:100%;padding:18px 14px 14px;text-align:left;color:inherit;font:inherit}
+.phead .ptx{flex:1;min-width:0;display:grid;gap:4px}
+.pil .pt{font:600 19px/1.2 Fraunces,Georgia,serif;color:var(--ink)}
+.pil .phead .who{margin:0}
+.phead .chev{color:var(--soft);margin-right:4px}
+@media (hover:hover){.phead:hover .pt{color:var(--vio)}}
+.pil .pb{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.2,.75,.25,1),visibility 0s linear .34s}
+.pil.open .pb{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.2,.75,.25,1),visibility 0s}
+.pil .pbin{overflow:hidden;min-height:0;padding:0 14px;display:flex;flex-direction:column}
+.pil .pbin>:last-child{margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){.pil .pb{transition:none}}
 .dom{margin:0;border-radius:20px;padding:16px 18px;background:var(--tint);border:1px solid var(--line);display:grid;gap:8px}
 .dom .kick{margin:0}
 .dom blockquote{margin:0;font:500 17px/1.55 Fraunces,Georgia,serif}
@@ -501,9 +514,9 @@ a.tel svg{width:15px;height:15px;flex:none}
   </div>
   <div class="hr"><div class="tools"><button type="button" class="btn sm" data-act="pilares">__PIL__<span class="lg">Pilares</span></button><button type="button" class="btn sm" data-act="ejer">__DUMB__<span class="lg">Ejercicio físico</span></button><button type="button" class="btn sm" data-act="menu">__FOOD__<span class="lg">Menú</span></button><button type="button" class="btn sm" data-act="avisos">__BELL__<span class="lg">Avisos</span><span class="badge" id="avBadge" hidden></span></button><button type="button" class="btn sm" data-act="crono">__CLOCK__<span class="lg">Cronología</span></button><button type="button" class="btn sm" data-act="refl">__LEAF__<span class="lg">Reflexiones</span></button><button type="button" class="btn sm" data-act="cons">__BULB__<span class="lg">Consejos</span></button><button type="button" class="btn sm fxbtn" data-act="fichas">__LOCK__<span class="lg">Fichas</span></button></div><p class="status busy" id="status" aria-live="polite">Cargando…</p></div>
 </header>
-<nav class="switch" aria-label="Vista"><div class="seg" role="group" data-on="semana"><button type="button" data-act="view" data-view="semana" aria-pressed="true">Semana</button><button type="button" data-act="view" data-view="items" aria-pressed="false">Ítems</button></div></nav>
+<nav class="switch" aria-label="Vista"><div class="seg" role="group" data-on="semana"><button type="button" data-act="view" data-view="semana" aria-pressed="true">Semana</button><button type="button" data-act="view" data-view="items" aria-pressed="false">Pilares</button></div></nav>
 <main class="board" id="board" data-view="semana">
-  <section class="wing left" id="left" aria-label="Ítems"><p class="loading">Cargando tus ítems…</p></section>
+  <section class="wing left" id="left" aria-label="Pilares"><p class="loading">Cargando tus pilares…</p></section>
   <div class="spine" aria-hidden="true"></div>
   <section class="wing right" id="right" aria-label="Semana"><p class="loading">Cargando la semana…</p></section>
 </main>
@@ -818,8 +831,8 @@ function consStrip(){const i=consIdx(T.today);if(i<0)return'';return`<button typ
 const consCard=(r,k,big)=>`<article class="refl cons${big?' big':''}"><p class="kick">${big?'Hoy, ':''}${fmtDate(k)} · ${esc(r.s)}</p><h3>${esc(r.t)}</h3><p>${esc(r.c)}</p><p class="ej"><b>Por qué.</b> ${esc(r.p)}</p>${r.a?`<p class="avs"><b>Cuándo avisar.</b> ${esc(r.a)}</p>`:''}</article>`;
 function consDyn(){const k=T.today,ci=consIdx(k),past=[];for(let d=addD(parse(k),-1),n=0;dkey(d)>=CONS_START&&n<180;d=addD(d,-1),n++)past.push(dkey(d));
  $('kBody').innerHTML=`<div class="dh"><div><p class="kick">Mariposa</p><h2>Consejos</h2><p class="sub">Uno al día, distinto de la reflexión; se repiten cada ${CONS.length} días.</p></div>${XB()}</div>`+
- `<p class="callout">Consejos prácticos comprobados en fuentes oficiales: Instituto Nacional del Cáncer de EE. UU. (NCI), guías clínicas alemana, francesa y japonesa, y consenso de cirujanos. Lo más técnico va «explicado fácil». No sustituyen lo que te digan tu oncóloga y enfermería.</p>`+
  (ci>=0?consCard(CONS[ci],k,true):'<p class="empty">Los consejos empiezan el 29/11/2026.</p>')+
+ `<p class="callout">Consejos prácticos comprobados en fuentes oficiales: Instituto Nacional del Cáncer de EE. UU. (NCI), guías clínicas alemana, francesa y japonesa, y consenso de cirujanos. Lo más técnico va «explicado fácil». No sustituyen lo que te digan tu oncóloga y enfermería.</p>`+
  (past.length?`<details class="fold"><summary>Consejos anteriores <span class="cnt">${past.length}</span></summary>${past.map(d=>consCard(CONS[consIdx(d)],d,false)).join('')}</details>`:'')+
  `<p class="note">Las fichas de cada fuente, con sus enlaces, están en la carpeta «13 Fuentes reputadas» del Mac.</p>`}
 const MKEY='mariposa-material';
@@ -831,8 +844,8 @@ function reflDyn(msg){const keep={u:$('mUrl')?.value||'',n:$('mNote')?.value||''
  const k=T.today,ri=reflIdx(k),past=[];for(let d=addD(parse(k),-1),n=0;dkey(d)>=REFL_START&&n<180;d=addD(d,-1),n++)past.push(dkey(d));
  const M=matList(),pend=M.filter(x=>!x.s).length;
  $('rBody').innerHTML=`<div class="dh"><div><p class="kick">Mariposa</p><h2>Reflexiones</h2><p class="sub">Una al día; se repiten cada ${REFL.length} días.</p></div>${XB()}</div>`+
- `<section class="habs"><p class="kick">La base</p><h3 class="bt">Hábitos que suman</h3><p class="callout">${esc(HABITOS.intro)}</p><div class="fcols">${HABITOS.secs.map(x=>`<section class="fcol ok"><h3>${esc(x.t)}</h3><ul>${x.l.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`).join('')}</div><p class="note">${esc(HABITOS.src)} ${esc(HABITOS.note)}</p></section>`+
  (ri>=0?reflCard(REFL[ri],k,true):'<p class="empty">Las reflexiones empiezan el 20/11/2026.</p>')+
+ `<section class="habs"><p class="kick">La base</p><h3 class="bt">Hábitos que suman</h3><p class="callout">${esc(HABITOS.intro)}</p><div class="fcols">${HABITOS.secs.map(x=>`<section class="fcol ok"><h3>${esc(x.t)}</h3><ul>${x.l.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`).join('')}</div><p class="note">${esc(HABITOS.src)} ${esc(HABITOS.note)}</p></section>`+
  (past.length?`<details class="fold"><summary>Reflexiones anteriores <span class="cnt">${past.length}</span></summary>${past.map(d=>reflCard(REFL[reflIdx(d)],d,false)).join('')}</details>`:'')+
  `<section class="mform"><p class="kick">Para nuevas reflexiones</p><h3 class="bt">Material</h3>`+
  `<label class="fld">Enlace<input class="in" id="mUrl" type="url" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace (https://…)"></label>`+
@@ -888,9 +901,11 @@ function pilGo(g){const [a,l,i,f]=g;
  if(a==='item')return state.items[i]?`<button type="button" class="chip" data-act="item" data-i="${esc(i)}">${esc(l)} ›</button>`:'';
  if(a==='ficha')return state.items[i]&&state.items[i].fichas.some(x=>x.id===f)?`<button type="button" class="chip" data-act="ficha" data-i="${esc(i)}" data-f="${esc(f)}">${esc(l)} ›</button>`:'';
  return`<button type="button" class="chip" data-act="${a}">${esc(l)} ›</button>`}
+// 8/12: pilares abiertos en la ventana; se vacía cada vez que se abre (todo plegado)
+const openP=new Set();
 function pilDyn(){
  $('pBody').innerHTML=`<div class="dh"><div><p class="kick">Mariposa</p><h2>Los 5 pilares</h2><p class="sub">Lo que me sostiene en este proceso.</p></div>${XB()}</div>`+
- `<div class="pils">${PILARES.map((p,n)=>`<section class="pil" style="--pc:${p.c}"><p class="pn">${n+1}</p><h3>${esc(p.t)}</h3><p class="who">${esc(p.o)}</p><ul>${p.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${(p.go||[]).length?`<div class="go">${p.go.map(pilGo).join('')}</div>`:''}</section>`).join('')}</div>`+
+ `<div class="pils">${PILARES.map((p,n)=>{const on=openP.has(n);return`<section class="pil${on?' open':''}" style="--pc:${p.c}"><button type="button" class="phead" data-act="ppil" data-n="${n}" aria-expanded="${on}"><span class="ptx"><span class="pn">${n+1}</span><span class="pt">${esc(p.t)}</span><span class="who">${esc(p.o)}</span></span><span class="chev" aria-hidden="true"></span></button><div class="pb"><div class="pbin"><ul>${p.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${(p.go||[]).length?`<div class="go">${p.go.map(pilGo).join('')}</div>`:''}</div></div></section>`}).join('')}</div>`+
  `<figure class="dom"><p class="kick">${esc(DOMINGO.k)}</p><blockquote>${esc(DOMINGO.q)}</blockquote><figcaption>${esc(DOMINGO.p)}</figcaption></figure>`+
  `<div class="df"><span></span><button type="button" class="btn primary" data-act="close">Cerrar</button></div>`}
 
@@ -1051,7 +1066,7 @@ document.addEventListener('click',async e=>{
  case'pgrp':{const id=b.dataset.g,on=!openG.has(id);if(on)openG.add(id);else openG.delete(id);const x=b.closest('.grp');if(x)x.classList.toggle('open',on);b.setAttribute('aria-expanded',on);break}
  case'add':adding={g:b.dataset.g,val:''};addingG=null;render();break;
  case'addgroup':addingG={s:b.dataset.s,val:''};adding=null;render();break;
- case'view':board.dataset.view=b.dataset.view;b.parentNode.dataset.on=b.dataset.view;document.querySelectorAll('[data-act=view]').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('mariposa-view',b.dataset.view)}catch{}scrollTo(0,0);break;
+ case'view':board.dataset.view=b.dataset.view;b.parentNode.dataset.on=b.dataset.view;document.querySelectorAll('[data-act=view]').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo(0,0);break;
  case'menu':menuEdit=false;pdfState='';pdfFile=null;menuDyn();if(!$('dMenu').open)$('dMenu').showModal();break;
  case'medit':menuEdit=true;menuDyn();break;
  case'mview':menuEdit=false;menuDyn();break;
@@ -1076,7 +1091,8 @@ document.addEventListener('click',async e=>{
  case'cadd':{const d=$('cDate').value,t=$('cText').value.trim(),tg=$('cTag').value;if(!isDate(d)||!t){cronoDyn('Pon la fecha y qué pasa ese día.');$('cText').value=t;$('cDate').value=d;$('cTag').value=tg;(isDate(d)?$('cText'):$('cDate')).focus();break}
   const [y,m,dd]=d.split('-');state.crono.push({id:'c-'+uid(),k:d+'~'+Date.now().toString(36),w:`${dd}/${m}/${y}`,t,n:'',tag:tg});save();cronoDyn();break}
  case'cdel':{if(!b.dataset.ok){b.dataset.ok='1';b.classList.add('wide');b.textContent='¿Quitar? Pulsa otra vez';break}state.crono=state.crono.filter(e=>e.id!==b.dataset.c);save();cronoDyn();break}
- case'pilares':pilDyn();if(!$('dPil').open)$('dPil').showModal();break;
+ case'pilares':openP.clear();pilDyn();if(!$('dPil').open)$('dPil').showModal();break;
+ case'ppil':{const n=+b.dataset.n,on=!openP.has(n);if(on)openP.add(n);else openP.delete(n);const x=b.closest('.pil');if(x)x.classList.toggle('open',on);b.setAttribute('aria-expanded',on);break}
  case'fichas':fxOpen();break;
  case'fxsel':fxSel=+b.dataset.n||0;fxDyn();break;
  case'fxlock':try{localStorage.removeItem(FXKEY)}catch{}fxData=null;fxMsg='';fxDyn();break;
@@ -1177,7 +1193,8 @@ function applyDrop(d){const kind=d.to[0],id=d.to.slice(2),bk=d.before;
  const a=state.days[id];src.splice(pi,1);if(id!==d.src.d)p.done=null;const i=bk?a.findIndex(x=>'p:'+x.k===bk):-1;a.splice(i<0?a.length:i,0,p);return true}
 
 /* ---------- start ---------- */
-try{const v=localStorage.getItem('mariposa-view');if(v==='items'||v==='semana'){board.dataset.view=v;document.querySelector('.switch .seg').dataset.on=v;document.querySelectorAll('[data-act=view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===v))}}catch{}
+// 8/12: Mariposa abre siempre en Semana; ya no recuerda la última pestaña
+try{localStorage.removeItem('mariposa-view')}catch{}
 const MINE=/^[ig]-[a-z0-9]{8}$/;
 function carry(o,n,ov){try{
  // Junta lo guardado en este aparato (o) con la versión nueva (n) sin pisar lo que se haya cambiado a mano.
