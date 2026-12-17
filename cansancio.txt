@@ -1,4 +1,5 @@
-CANSANCIO (1 = perfecto, 10 = sin fuerzas)
+CANSANCIO (0 = fuerza total, 10 = cansancio absoluto)
 DICIEMBRE 2026
+Jueves, 17 - 4
 Miércoles, 16 - 6
 Martes, 15 - 8
