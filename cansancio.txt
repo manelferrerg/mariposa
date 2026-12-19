@@ -1,5 +1,6 @@
 CANSANCIO (0 = fuerza total, 10 = cansancio absoluto)
 DICIEMBRE 2026
+Sábado, 19 - 3
 Viernes, 18 - 3
 Jueves, 17 - 6
 Miércoles, 16 - 7
