@@ -1,4 +1,4 @@
-CANSANCIO (0 = fuerza total, 10 = cansancio absoluto)
+CANSANCIO (0 = Energia, 10 = cansancio absoluto)
 DICIEMBRE 2026
 Domingo, 20 - 6
 Sábado, 19 - 3
